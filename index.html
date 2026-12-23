@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="MY VOCABULARY VAULT">
+<title>คลังคำศัพท์ของฉัน</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d31;--panel2:#1c2740;--text:#f4f6ff;--muted:#9ba8c4;--line:#2b3855;--accent:#8b7cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2550 0,#0b1020 48%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;min-height:100vh}
+.app{width:min(100% - 28px,760px);margin:auto;padding:28px 0 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-size:13px;color:#b9b2ff;letter-spacing:1px;font-weight:700}.count{font-size:12px;color:var(--muted);background:#ffffff0d;border:1px solid var(--line);padding:7px 11px;border-radius:30px}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.2;margin:8px 0}.sub{color:var(--muted);margin:0 0 24px;font-size:14px}
+.toolbar{display:flex;gap:10px;margin:20px 0}.search{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 14px;color:var(--text);font:inherit;outline:none}.search:focus,input:focus,select:focus{border-color:var(--accent)}
+button{font:inherit;cursor:pointer;border:0}.primary{background:linear-gradient(135deg,#897bff,#5f8cff);color:white;border-radius:13px;padding:12px 16px;font-weight:700;white-space:nowrap}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.category{background:linear-gradient(145deg,#1c2740,#131b2e);border:1px solid var(--line);border-radius:17px;padding:17px;text-align:left;color:var(--text);min-height:112px;transition:.15s}.category:active{transform:scale(.98)}.category .emoji{font-size:24px}.category strong{display:block;font-size:17px;margin:8px 0 3px}.category small{color:var(--muted)}
+.panel{background:#121a2d;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}.hidden{display:none!important}.back{margin-bottom:18px}.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.section-head h2{margin:0;font-size:23px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.word-list{display:grid;gap:10px;margin-top:17px}.word{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.word-name{font-size:17px;font-weight:700;overflow-wrap:anywhere}.word-right{display:flex;align-items:center;gap:8px}.level{font-size:11px;padding:5px 9px;border-radius:20px;white-space:nowrap;font-weight:700}.delete{background:transparent;color:#a9b4cd;font-size:18px;padding:5px}.empty{color:var(--muted);text-align:center;padding:30px 10px}
+form{display:grid;gap:12px;margin-top:16px}label{font-size:13px;color:#c7d0e5}input,select,textarea{width:100%;margin-top:6px;background:#0c1426;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;outline:none}textarea{resize:vertical;min-height:150px;line-height:1.7}textarea:focus{border-color:var(--accent)}option{background:#111827}
+.level-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.level-option{display:flex;align-items:center;gap:9px;padding:11px;background:#0c1426;border:1px solid var(--line);border-radius:12px;color:var(--text);cursor:pointer;text-align:left}
+.level-option:last-child{grid-column:1/-1}
+.level-option input{width:17px;height:17px;margin:0;accent-color:#8b7cff;flex:none}
+.level-option.selected{border-color:var(--accent);background:#8b7cff20}
+.level-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.level-edit{cursor:pointer}
+.level-modal{position:fixed;inset:0;z-index:20;background:#020617c9;display:flex;align-items:center;justify-content:center;padding:18px}
+.level-modal.hidden{display:none!important}
+.level-modal-card{width:min(100%,440px);background:#1b2233;border:1px solid #3a4560;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0009}
+.level-modal-card h2{font-size:21px;margin:0 0 4px}
+.modal-word{margin:0 0 15px;color:var(--muted);overflow-wrap:anywhere}
+.modal-options{grid-template-columns:1fr 1fr;margin-bottom:18px}
+.modal-options .level-option:last-child{grid-column:1/-1}
+.form-actions{display:flex;gap:9px}.form-actions button{flex:1}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e8e5ff;color:#201b45;padding:10px 16px;border-radius:30px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+footer{text-align:center;color:#66728d;font-size:12px;margin-top:35px}
+@media(max-width:430px){.toolbar{flex-wrap:wrap}.toolbar .primary{flex:1}.grid{grid-template-columns:1fr 1fr}.category{padding:13px;min-height:105px}.word{padding:12px}.word-name{font-size:15px}.level{font-size:10px}}
+
+/* Roblox-inspired redesign */
+:root{--bg:#090d18;--panel:#151c2b;--panel2:#202b3d;--text:#f5f7fb;--muted:#a8b3c4;--line:#35445a;--accent:#00a2ff}
+body{background:radial-gradient(ellipse at 50% -15%,#1e4168 0,#111d31 38%,#090d18 76%);padding-left:0}
+.app{width:min(100% - 34px,980px);margin-left:auto;margin-right:auto;padding:30px 0 110px}
+.brand{display:none}
+.top{justify-content:flex-end}
+.roblox-nav{position:fixed;z-index:15;left:16px;top:50%;transform:translateY(-50%);width:188px;padding:12px;background:#111a29ed;border:1px solid #34445b;border-radius:20px;box-shadow:0 16px 45px #0007;display:grid;gap:8px;backdrop-filter:blur(14px)}
+.nav-logo{display:grid;place-items:center;padding:13px 8px 18px;border-bottom:1px solid #34445b;margin-bottom:4px}
+.logo-cube{width:58px;height:58px;border-radius:17px;background:linear-gradient(145deg,#19b5ff,#1769d2);display:grid;place-items:center;box-shadow:0 7px 0 #104b91,0 12px 25px #008cff55;transform:rotate(-5deg);font-size:31px;font-weight:1000;color:white;text-shadow:2px 3px #12447b}
+.logo-name{font-size:11px;letter-spacing:1.4px;font-weight:900;color:#d9eaff;margin-top:13px;text-align:center}
+.nav-btn{display:flex;align-items:center;gap:11px;padding:13px 12px;border:1px solid transparent;border-radius:13px;background:transparent;color:#b9c8dc;text-align:left;font-weight:750}
+.nav-btn .nav-ico{font-size:19px;width:24px;text-align:center}
+.nav-btn.active,.nav-btn:hover{background:linear-gradient(110deg,#087fc7,#1767b5);border-color:#4bbdff;color:white;box-shadow:0 5px 0 #104b7c}
+.page{display:none}.page.active{display:block}
+.hero{min-height:calc(100vh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px 12px}
+.hero-logo{width:118px;height:118px;border-radius:30px;background:linear-gradient(145deg,#22c3ff,#1266c8);display:grid;place-items:center;font-size:62px;font-weight:1000;color:white;transform:rotate(-5deg);box-shadow:0 10px 0 #0c477d,0 24px 55px #008cff55;text-shadow:3px 4px #10477d;margin-bottom:34px}
+.hero h1{font-size:clamp(32px,6vw,54px);font-weight:950;letter-spacing:-1px;margin:0 0 12px}
+.hero h1 span{color:#35b9ff}
+.hero p{max-width:480px;color:#aebdd1;line-height:1.8;margin:0 0 25px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.primary{background:linear-gradient(135deg,#11b5ff,#1769d2);box-shadow:0 5px 0 #104b87;color:white;border-radius:13px;padding:12px 17px;font-weight:850}
+.secondary{background:#202e42;border:1px solid #3d506a;color:#eaf3ff;border-radius:12px;padding:10px 14px}
+.category{background:linear-gradient(145deg,#1c2c42,#111c2d);border:1px solid #354d68;border-radius:17px;box-shadow:0 5px 0 #0a1422;min-height:112px}
+.category:hover{border-color:#2cbaff;transform:translateY(-2px)}
+.category-wrap{position:relative}.category-wrap .category{width:100%;text-align:left;padding-right:54px}.category-edit{position:absolute;right:9px;top:10px}
+.panel,.word{background:linear-gradient(145deg,#1b293d,#121d2d);border-color:#354b64;box-shadow:0 4px 0 #0a1422}
+.search-wrap{position:relative;flex:1;min-width:0}
+.search-wrap .search{width:100%;padding-right:48px}
+.clear-search{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:31px;height:31px;border-radius:50%;background:#34445b;color:#eaf4ff;font-size:20px;line-height:1;display:grid;place-items:center}
+.word-actions{display:flex;align-items:center;gap:5px}
+.edit-btn{background:#2c4059;color:#d9edff;border:1px solid #405a78;border-radius:9px;padding:6px 9px;font-size:13px}
+.word{padding:13px 14px}
+.word-right{gap:7px}
+.section-head h2{font-weight:900}
+.modal-word{font-size:14px}
+.edit-modal{position:fixed;inset:0;z-index:30;background:#020817c9;display:flex;align-items:center;justify-content:center;padding:18px}
+.edit-modal.hidden{display:none!important}
+.edit-modal-card{width:min(100%,430px);background:#172438;border:1px solid #405873;border-radius:20px;padding:22px;box-shadow:0 20px 70px #000a}
+.edit-modal-card h2{margin:0 0 14px}
+.edit-modal-card input{margin:0 0 16px}
+@media(min-width:761px){
+ .app{width:min(calc(100% - 250px),980px);margin-left:230px;margin-right:auto}
+}
+@media(max-width:760px){
+ .roblox-nav{left:10px;right:10px;top:auto;bottom:8px;transform:none;width:auto;display:flex;justify-content:space-around;padding:8px;gap:4px;border-radius:18px}
+ .nav-logo{display:none}
+ .nav-btn{flex:1;justify-content:center;flex-direction:column;gap:3px;padding:8px 4px;font-size:10px;text-align:center}
+ .nav-btn .nav-ico{font-size:18px;width:auto}
+ .app{width:min(100% - 26px,680px);padding-top:18px;padding-bottom:105px}
+ .top{margin-bottom:14px}
+ .hero{min-height:calc(100vh - 150px)}
+}
+
+
+/* Neon vault / block-gaming visual refresh */
+:root{--bg:#070b14;--panel:#111a2a;--panel2:#17263a;--text:#f4f8ff;--muted:#9aacc3;--line:#2b4560;--accent:#28c5ff}
+body{background:radial-gradient(ellipse at 50% -18%,#174e78 0%,#10253d 27%,#080f1d 64%,#060912 100%);background-attachment:fixed}
+.roblox-nav{background:linear-gradient(160deg,#101d30f5,#091321f5);border-color:#2c5978;box-shadow:0 18px 55px #0009,0 0 30px #00aaff12}
+.logo-cube,.hero-logo{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#39e0ff 0%,#087fd1 48%,#123f8c 100%);border:1px solid #91edff;box-shadow:inset 0 2px 9px #ffffff55,0 8px 0 #092f5b,0 15px 34px #00aaff55}
+.logo-cube{width:62px;height:62px;border-radius:16px;transform:rotate(-8deg) skew(-3deg)}
+.logo-cube:before,.hero-logo:before{content:"";position:absolute;inset:7px;border:1px solid #b7f5ff88;border-radius:10px;transform:rotate(45deg);z-index:-1}
+.logo-cube span,.hero-logo span{font-weight:1000;font-style:italic;letter-spacing:-8px;transform:translateX(-3px) skew(-8deg);font-size:34px;color:#fff;text-shadow:3px 4px 0 #064477;z-index:1}
+.logo-cube i,.hero-logo i{font-style:normal;font-weight:1000;font-size:25px;color:#bff8ff;text-shadow:2px 3px 0 #07528a;position:absolute;right:8px;bottom:5px;z-index:2}
+.hero-logo{width:136px;height:136px;border-radius:28px;transform:rotate(-7deg);display:grid;place-items:center;margin-bottom:38px;box-shadow:inset 0 2px 12px #ffffff66,0 11px 0 #082f5b,0 26px 65px #00aaff66}
+.hero-logo span{font-size:76px;letter-spacing:-15px;transform:translateX(-7px) skew(-8deg)}
+.hero-logo i{font-size:48px;right:18px;bottom:13px}
+.hero-logo b{position:absolute;width:13px;height:13px;background:#e7fdff;border-radius:3px;right:18px;top:16px;box-shadow:0 0 18px #b8f8ff}
+.hero h1{letter-spacing:-1.8px;text-shadow:0 4px 25px #00aaff25}
+.hero h1 span{color:#4bdcff;text-shadow:0 0 22px #00baff55}
+.nav-btn.active,.nav-btn:hover{background:linear-gradient(110deg,#087eb8,#124f91);border-color:#53d8ff;box-shadow:0 4px 0 #07345b,0 0 20px #00aaff22}
+.primary{background:linear-gradient(135deg,#28d6ff,#0875d1 70%,#164c9b);box-shadow:0 5px 0 #07365f,0 0 22px #00aaff24}
+.category,.panel,.word{background:linear-gradient(145deg,#192d43,#0e1a2b);border-color:#2e506d}
+.category{box-shadow:0 5px 0 #07111f,0 0 0 1px #1c4560 inset}
+.category:hover{border-color:#48d9ff;box-shadow:0 5px 0 #07111f,0 0 22px #00baff25}
+.word{box-shadow:0 4px 0 #07111f,0 0 0 1px #25445d inset}
+.copy-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#12344b;border:1px solid #28617e;color:#b9efff;border-radius:9px;padding:7px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.copy-btn:active{transform:scale(.95)}
+.copy-btn svg{width:14px;height:14px;flex:none}
+.edit-btn{background:#20364d;border-color:#345875}
+.delete{color:#ff9ca9}
+@media(max-width:430px){.copy-btn{padding:7px;font-size:0;gap:0}.copy-btn svg{width:17px;height:17px}.word-right{gap:5px}}
+
+
+/* Vault Plus features */
+.danger-btn{color:#ff9aa8!important;border-color:#8e4354!important;background:#402332!important}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat-card{padding:16px;border:1px solid #354b64;border-radius:15px;background:linear-gradient(145deg,#1b293d,#121d2d);box-shadow:0 4px 0 #0a1422}
+.stat-card span{display:block;color:var(--muted);font-size:12px}
+.stat-card strong{display:block;font-size:28px;margin-top:6px;color:#8fdcff}
+.tools-panel h3{margin:0 0 12px;font-size:17px}
+.tool-hint{color:var(--muted);font-size:13px;line-height:1.6}
+.level-stats{display:grid;gap:10px}
+.level-stat-row{display:grid;grid-template-columns:88px 1fr 38px;gap:8px;align-items:center;font-size:12px}
+.level-track{height:9px;background:#0a1422;border-radius:20px;overflow:hidden}
+.level-fill{height:100%;border-radius:20px}
+.level-count{text-align:right;color:var(--muted)}
+.random-card{padding:22px 15px;margin:12px 0;background:#0c1729;border:1px solid #38516e;border-radius:15px;text-align:center;min-height:90px;display:grid;place-items:center}
+.random-word{font-size:25px;font-weight:900;overflow-wrap:anywhere}
+.random-meta{font-size:12px;color:var(--muted);margin-top:7px}
+.file-input{display:none}
+.backup-actions{margin-bottom:10px}
+.global-result{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#202b3d;border:1px solid var(--line);border-radius:12px;padding:11px}
+.global-result small{display:block;color:var(--muted);margin-top:3px}
+@media(max-width:430px){.stats-grid{gap:8px}.stat-card{padding:12px}.stat-card strong{font-size:24px}.backup-actions{flex-direction:column}.backup-actions button{width:100%}}
+
+</style>
+</head>
+<body>
+<nav class="roblox-nav" aria-label="เมนูหลัก">
+  <div class="nav-logo"><div class="logo-cube" aria-label="Vocabulary Vault logo"><span>V</span><i>V</i></div><div class="logo-name">VOCABULARY VAULT</div></div>
+  <button class="nav-btn active" data-page="landing"><span class="nav-ico">⌂</span><span>หน้าแรก</span></button>
+  <button class="nav-btn" data-page="home"><span class="nav-ico">▦</span><span>หมวดหมู่</span></button>
+  <button class="nav-btn" data-page="categoryFormPanel"><span class="nav-ico">＋</span><span>เพิ่มหมวดหมู่</span></button>
+  <button class="nav-btn" data-page="wordFormPanel"><span class="nav-ico">✎</span><span>เพิ่มคำศัพท์</span></button>
+  <button class="nav-btn" data-page="toolsPage"><span class="nav-ico">▤</span><span>สถิติ / เครื่องมือ</span></button>
+</nav>
+<main class="app">
+  <section id="landing" class="page active">
+    <div class="hero">
+      <div class="hero-logo" aria-label="Vocabulary Vault logo"><span>V</span><i>V</i><b></b></div>
+      <h1>MY <span>VOCABULARY</span><br>VAULT</h1>
+      <p>คลังเก็บคำศัพท์ในแบบของคุณ จัดหมวดหมู่ เพิ่มคำใหม่ และสะสมคำศัพท์ระดับตำนานในสไตล์ Roblox</p>
+      <div class="hero-actions"><button class="primary" id="heroCategories">▦ ดูหมวดหมู่</button><button class="secondary" id="heroAddWord">＋ เพิ่มคำศัพท์</button></div>
+    </div>
+  </section>
+  <div class="top"><div class="brand">✦ MY VOCABULARY VAULT</div><div class="count" id="totalCount">0 คำศัพท์</div></div>
+  <section id="home" class="page">
+    <h1>คลังคำศัพท์ของฉัน</h1>
+    <p class="sub">จัดเก็บคำศัพท์เป็นหมวดหมู่ พร้อมกำหนดระดับความแรร์</p>
+    <div class="toolbar"><div class="search-wrap"><input class="search" id="searchCategory" placeholder="ค้นหาหมวดหมู่..." aria-label="ค้นหาหมวดหมู่"><button type="button" class="clear-search" id="clearCategorySearch" aria-label="ล้างคำค้น">×</button></div><button class="primary" id="addCategoryBtn">＋ เพิ่มหมวดหมู่</button></div>
+    <div class="grid" id="categoryGrid"></div>
+  </section>
+  <section id="detail" class="page">
+    <button class="secondary back" id="backBtn">← กลับไปหน้าหมวดหมู่</button>
+    <div class="section-head"><div><h2 id="categoryTitle"></h2><p id="categorySub"></p></div><div class="word-actions"><button class="edit-btn" id="editCategoryBtn">✎ แก้ไขชื่อ</button><button class="edit-btn danger-btn" id="deleteCategoryBtn">ลบหมวดหมู่</button><button class="primary" id="addWordBtn">＋ เพิ่มคำ</button></div></div>
+    <div class="search-wrap" style="width:100%;margin-top:18px"><input class="search" id="searchWord" placeholder="ค้นหาคำศัพท์ในหมวดนี้..." aria-label="ค้นหาคำศัพท์"><button type="button" class="clear-search" id="clearWordSearch" aria-label="ล้างคำค้น">×</button></div>
+    <div class="word-list" id="wordList"></div>
+  </section>
+  <section class="panel page" id="categoryFormPanel">
+    <div class="section-head"><div><h2>เพิ่มหมวดหมู่ใหม่</h2><p>ตั้งชื่อหมวดหมู่ที่ต้องการเก็บคำศัพท์</p></div></div>
+    <form id="categoryForm"><label>ชื่อหมวดหมู่<input id="categoryInput" maxlength="50" placeholder="เช่น ชื่อเครื่องเล่นในสวนสนุก" required></label><div class="form-actions"><button type="button" class="secondary" id="cancelCategory">ยกเลิก</button><button class="primary" type="submit">บันทึกหมวดหมู่</button></div></form>
+  </section>
+  <section class="panel page" id="wordFormPanel">
+    <div class="section-head"><div><h2>เพิ่มคำศัพท์ใหม่</h2><p id="wordFormCategory"></p></div></div>
+    <form id="wordForm"><label>เลือกหมวดหมู่<select id="wordCategorySelect" required></select></label><label>คำศัพท์ (ใส่ได้หลายคำ)<textarea id="wordInput" maxlength="10000" rows="7" placeholder="พิมพ์หรือวางคำศัพท์ โดยแยกคำละ 1 บรรทัด&#10;เช่น&#10;Apple&#10;Banana&#10;Computer" required></textarea><small style="display:block;color:var(--muted);margin-top:6px">แยกคำศัพท์แต่ละคำด้วยการขึ้นบรรทัดใหม่ ระบบจะเพิ่มทุกคำลงในหมวดหมู่ที่เลือก</small></label><label>เลือกระดับความหายาก (ใช้ระดับเดียวกันกับทุกคำ)</label><div class="level-options" id="levelOptions">
+<label class="level-option selected"><input type="radio" name="wordLevel" value="1" checked><span class="level-dot" style="background:#aab4c8"></span><span>1 · ธรรมดา</span></label>
+<label class="level-option"><input type="radio" name="wordLevel" value="2"><span class="level-dot" style="background:#70d6b0"></span><span>2 · ไม่ธรรมดา</span></label>
+<label class="level-option"><input type="radio" name="wordLevel" value="3"><span class="level-dot" style="background:#65a9ff"></span><span>3 · แรร์</span></label>
+<label class="level-option"><input type="radio" name="wordLevel" value="4"><span class="level-dot" style="background:#c39aff"></span><span>4 · อีปิค</span></label>
+<label class="level-option"><input type="radio" name="wordLevel" value="5"><span class="level-dot" style="background:#ffc66d"></span><span>5 · ตำนาน</span></label>
+</div><div class="form-actions"><button type="button" class="secondary" id="cancelWord">ยกเลิก</button><button class="primary" type="submit">บันทึกคำศัพท์</button></div></form>
+  </section>
+
+  <section id="toolsPage" class="page">
+    <div class="section-head"><div><h2>สถิติและเครื่องมือ</h2><p>ภาพรวมคลังคำศัพท์ พร้อมเครื่องมือจัดการข้อมูล</p></div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><span>คำศัพท์ทั้งหมด</span><strong id="statWords">0</strong></div>
+      <div class="stat-card"><span>หมวดหมู่ทั้งหมด</span><strong id="statCategories">0</strong></div>
+      <div class="stat-card"><span>ระดับตำนาน</span><strong id="statLegend">0</strong></div>
+      <div class="stat-card"><span>คำศัพท์ระดับแรร์ขึ้นไป</span><strong id="statRarePlus">0</strong></div>
+    </div>
+    <div class="panel tools-panel">
+      <h3>สัดส่วนระดับความหายาก</h3>
+      <div id="levelStats" class="level-stats"></div>
+    </div>
+    <div class="panel tools-panel">
+      <h3>ค้นหาคำศัพท์ทุกหมวดหมู่</h3>
+      <input id="globalSearch" class="search" placeholder="พิมพ์คำศัพท์ที่ต้องการค้นหา...">
+      <div id="globalResults" class="word-list"></div>
+    </div>
+    <div class="panel tools-panel">
+      <h3>สุ่มทบทวนคำศัพท์</h3>
+      <p class="tool-hint">สุ่มคำศัพท์จากคลังทั้งหมดเพื่อทบทวนความจำ</p>
+      <div class="random-card" id="randomCard"><span class="tool-hint">กดปุ่มเพื่อสุ่มคำศัพท์</span></div>
+      <div class="form-actions"><button class="secondary" id="revealRandom">แสดงหมวดหมู่และระดับ</button><button class="primary" id="randomWordBtn">สุ่มคำศัพท์</button></div>
+    </div>
+    <div class="panel tools-panel">
+      <h3>สำรองและกู้คืนข้อมูล</h3>
+      <p class="tool-hint">ส่งออกข้อมูลเป็นไฟล์ JSON เพื่อเก็บสำรอง หรือเลือกไฟล์ JSON เพื่อนำข้อมูลกลับมาใช้</p>
+      <div class="form-actions backup-actions">
+        <button class="primary" id="exportBtn">⬇ ส่งออกข้อมูล</button>
+        <button class="secondary" id="importBtn">⬆ นำเข้าข้อมูล</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" class="file-input">
+      <div class="form-actions"><button class="secondary danger-btn" id="clearAllBtn">ล้างข้อมูลทั้งหมด</button></div>
+    </div>
+    <div class="panel tools-panel">
+      <h3>จัดการข้อมูล</h3>
+      <p class="tool-hint">จำนวนคำศัพท์และหมวดหมู่จะอัปเดตอัตโนมัติหลังแก้ไขข้อมูล</p>
+      <button class="secondary" id="refreshStats">↻ อัปเดตสถิติ</button>
+    </div>
+  </section>
+
+  <footer>ข้อมูลจะถูกบันทึกไว้ในอุปกรณ์นี้โดยอัตโนมัติ · ควรส่งออกไฟล์สำรองเป็นประจำ</footer>
+</main>
+<div class="toast" id="toast"></div>
+<div class="edit-modal hidden" id="editModal" role="dialog" aria-modal="true">
+ <div class="edit-modal-card"><h2 id="editModalTitle">แก้ไขข้อมูล</h2><input id="editModalInput" maxlength="80"><div class="form-actions"><button type="button" class="secondary" id="cancelEdit">ยกเลิก</button><button type="button" class="primary" id="saveEdit">บันทึก</button></div></div>
+</div>
+<div class="level-modal hidden" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+  <div class="level-modal-card">
+    <h2 id="levelModalTitle">เปลี่ยนระดับคำศัพท์</h2>
+    <p class="modal-word" id="modalWordName"></p>
+    <div class="level-options modal-options" id="modalLevelOptions"></div>
+    <div class="form-actions"><button type="button" class="secondary" id="closeLevelModal">ยกเลิก</button><button type="button" class="primary" id="saveLevelModal">บันทึกระดับ</button></div>
+  </div>
+</div>
+<script>
+const levels={1:{name:"ธรรมดา",color:"#aab4c8",bg:"#aab4c81c"},2:{name:"ไม่ธรรมดา",color:"#70d6b0",bg:"#70d6b01c"},3:{name:"แรร์",color:"#65a9ff",bg:"#65a9ff1c"},4:{name:"อีปิค",color:"#c39aff",bg:"#c39aff1c"},5:{name:"ตำนาน",color:"#ffc66d",bg:"#ffc66d1c"}};
+const KEY="myVocabularyVault_wordlist_v2";
+let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){data=null}
+if(!Array.isArray(data))data=[{"id":1,"name":"เรขาคณิต","words":[{"id":1,"name":"ทรงสี่หน้า","level":1},{"id":2,"name":"พระจันทร์เสี้ยว","level":1}]},{"id":2,"name":"เมนูเส้น","words":[{"id":3,"name":"บะหมี่จับกัง","level":1},{"id":4,"name":"ก๋วยเตี๋ยวหมาล่า","level":1}]},{"id":3,"name":"เครื่องเล่นสวนสนุก","words":[{"id":5,"name":"สอยดาว","level":1},{"id":6,"name":"ไรเดอร์","level":1}]},{"id":4,"name":"สัตว์เลี้ยงฮิต","words":[{"id":7,"name":"ไก่แจ้","level":1}]},{"id":5,"name":"ภาษา","words":[{"id":8,"name":"ปูโก","level":1},{"id":9,"name":"จาม","level":1}]},{"id":6,"name":"นารูโตะ","words":[{"id":10,"name":"ซาคอน","level":1},{"id":11,"name":"อิโซบุ","level":1}]},{"id":7,"name":"เครื่องปรุง","words":[{"id":12,"name":"ซอสผัดไทย","level":1},{"id":13,"name":"ซูแมค","level":1},{"id":14,"name":"ขัณฑสกร","level":1}]},{"id":8,"name":"สัตว์มีเขา","words":[{"id":15,"name":"สมัน","level":1},{"id":16,"name":"สปิงบ็อก","level":1},{"id":17,"name":"ทาคิน","level":1}]},{"id":9,"name":"ชื่อธาตุ","words":[{"id":18,"name":"ยูโรเพียม","level":1}]},{"id":10,"name":"มาเวล","words":[{"id":19,"name":"โร๊ก","level":1},{"id":20,"name":"ซูริ","level":1},{"id":21,"name":"บลูมาร์เวล","level":1}]},{"id":11,"name":"อาชีพ","words":[{"id":22,"name":"นักชิมอาหารหมา","level":1}]},{"id":12,"name":"อเมริกาใต้","words":[{"id":23,"name":"ซูรินาม","level":1}]},{"id":13,"name":"แอป","words":[{"id":24,"name":"ไลน์รูม","level":1}]},{"id":14,"name":"แอฟริกา","words":[{"id":25,"name":"บุรุนดี","level":1},{"id":26,"name":"ซิเซลล์","level":1}]},{"id":15,"name":"รูปร่างกลม","words":[{"id":27,"name":"ละมุด","level":1}]},{"id":16,"name":"นักบอล","words":[{"id":28,"name":"ปาแปง","level":1}]},{"id":17,"name":"เคป๊อป","words":[{"id":29,"name":"พัคจียอน","level":1}]},{"id":18,"name":"มีทะเล","words":[{"id":30,"name":"ชุมพร","level":1},{"id":31,"name":"สมุทรสงคราม","level":1}]},{"id":19,"name":"เข้าค่ายและแคมปิ้ง","words":[{"id":32,"name":"แมลงปอ","level":1}]},{"id":20,"name":"วันพีช","words":[{"id":33,"name":"มอร์แกน","level":1}]},{"id":21,"name":"สัตว์ปีก","words":[{"id":34,"name":"แมลงกระชอน","level":1}]},{"id":22,"name":"ของในตลาดสด","words":[{"id":35,"name":"แมงดา","level":1}]},{"id":23,"name":"อาหารเกาหลี","words":[{"id":36,"name":"คัลบีจิม","level":1},{"id":37,"name":"บอนเดกี","level":1}]},{"id":24,"name":"ของที่มีสีแดง","words":[{"id":38,"name":"มดแดง","level":1},{"id":39,"name":"โกเมน","level":1},{"id":40,"name":"ครั่ง","level":1}]},{"id":25,"name":"ทวีปอเมริกาเหนือ","words":[{"id":41,"name":"เกรนาดา","level":1}]},{"id":26,"name":"ผีไทย","words":[{"id":42,"name":"ยายมา","level":1}]},{"id":27,"name":"การ์ตูน","words":[{"id":43,"name":"ลูกหมูสามตัว","level":1}]},{"id":28,"name":"แมลง","words":[{"id":44,"name":"แมลงกระชอน","level":1}]},{"id":29,"name":"กินคู่ข้าวเหนียว","words":[{"id":45,"name":"ส้า","level":1}]},{"id":30,"name":"สัตว์4ขา","words":[{"id":46,"name":"ตะโขง","level":1}]},{"id":31,"name":"พบในโรงพยาบาล","words":[{"id":47,"name":"แจกัน","level":1}]},{"id":32,"name":"ของในทะเล","words":[{"id":48,"name":"ปูเยติ","level":1}]},{"id":33,"name":"ของในงานวัด","words":[{"id":49,"name":"ย่าม","level":1}]},{"id":34,"name":"ของในตู้เย็น","words":[{"id":50,"name":"คอยล์เย็น","level":1}]},{"id":35,"name":"ทวีปยุโรป","words":[{"id":51,"name":"อาร์เมเนีย","level":1}]},{"id":36,"name":"งานวันเกิด","words":[{"id":52,"name":"แจกัน","level":1}]},{"id":37,"name":"สิ่งที่มีหนาม","words":[{"id":53,"name":"กิ่งก่าปีหนาม","level":1},{"id":54,"name":"ดาวมงกุฎหนาม","level":1}]},{"id":38,"name":"ขนมไทย","words":[{"id":55,"name":"ข้าวโป่ง","level":1},{"id":56,"name":"ทองชมพูนุช","level":1}]},{"id":39,"name":"อาหารญี่ปุ่น","words":[{"id":57,"name":"ขนมปังยากิโซบะ","level":1}]},{"id":40,"name":"ของที่เจอในห้องเรียน","words":[{"id":58,"name":"ที่ทัพบกระดาษ","level":1}]},{"id":41,"name":"Rov","words":[{"id":59,"name":"ตีที่","level":1},{"id":60,"name":"ยีเบเนธ","level":1},{"id":61,"name":"แอสทริด","level":1},{"id":62,"name":"เครน","level":1}]},{"id":42,"name":"ทวีปเอเชีย","words":[{"id":63,"name":"ไซปรัส","level":1}]},{"id":43,"name":"ภาษาในโลก","words":[{"id":64,"name":"กุอง","level":1},{"id":65,"name":"ซิซิลี","level":1}]},{"id":44,"name":"อวัยวะในร่างกาย","words":[{"id":66,"name":"หน่วยไต","level":1},{"id":67,"name":"ติ่งหู","level":1}]},{"id":45,"name":"มหาลัยในไทย","words":[{"id":68,"name":"มหาวิทยาลัยชินวัตร","level":1},{"id":69,"name":"มหาวิทยาลัยอิสเทิร์นเอเชีย","level":1}]},{"id":46,"name":"ของสะสมเด็ก","words":[{"id":70,"name":"ธนบัตรสะสม","level":1},{"id":71,"name":"ตุ๊กตาชาววัง","level":1}]},{"id":47,"name":"ยานพาหนะ","words":[{"id":72,"name":"รถสำรวจอวกาศ","level":1},{"id":73,"name":"ฮาเล่ย์เดวิดสัน","level":1},{"id":74,"name":"เจ็ทแพ็ค","level":1},{"id":75,"name":"ฮุนได","level":1}]},{"id":48,"name":"เครื่องมือช่าง","words":[{"id":76,"name":"หน้ากากเชื่อม","level":1},{"id":77,"name":"ต๊าปเกลียว","level":1}]},{"id":49,"name":"ของในส้มตำ","words":[{"id":78,"name":"สัปปะรด","level":1},{"id":79,"name":"กะหล่ำปี","level":1}]},{"id":50,"name":"ย่านในกรุงเทพ","words":[{"id":80,"name":"นาคนิวาส","level":1},{"id":81,"name":"บางแคเหนือ","level":1},{"id":82,"name":"วังบูรพา","level":1},{"id":83,"name":"บางลิ้นจี่","level":1}]},{"id":51,"name":"ร้านสะดวกซื้อ","words":[{"id":84,"name":"คิมบีบ","level":1},{"id":85,"name":"ผ้าเปียก","level":1}]},{"id":52,"name":"แอปในมือถือ","words":[{"id":86,"name":"ไลท์รูม","level":1},{"id":87,"name":"เวียบัส","level":1},{"id":88,"name":"วีไลฟ์","level":1}]},{"id":53,"name":"อารมณ์","words":[{"id":89,"name":"ทุรนทุราย","level":1},{"id":90,"name":"กระสับกระส่าย","level":1}]},{"id":54,"name":"รสชาติไอศครีม","words":[{"id":91,"name":"อินทผาลัม","level":1},{"id":92,"name":"ซาหริ่ม","level":1}]},{"id":55,"name":"ชื่อปลา","words":[{"id":93,"name":"ปลาไฟฉาย","level":1},{"id":94,"name":"ปลาฉลามเพรย์","level":1},{"id":95,"name":"ปลากระทุงเหว","level":1}]},{"id":56,"name":"ดาบพิฆาตอสูร","words":[{"id":96,"name":"บุคาโกะ","level":1},{"id":97,"name":"ซูซามารุ","level":1}]},{"id":57,"name":"ทวีปอเมริกาใต้","words":[{"id":98,"name":"ซูรินาม","level":1}]},{"id":58,"name":"แมพดัง โรบล็อค","words":[{"id":99,"name":"เบรกอิน","level":1}]},{"id":59,"name":"สิ่งที่อยู่ในอวกาศ","words":[{"id":100,"name":"วงแหวนดาวพฤหัสบดี","level":1},{"id":101,"name":"m78","level":1},{"id":102,"name":"กลุ่มดาวหญิงสาว","level":1}]},{"id":60,"name":"เสื้อผ้า","words":[{"id":103,"name":"ชุดเอี๊ยม","level":1},{"id":104,"name":"ชุดปกติขาว","level":1},{"id":105,"name":"ชุดจีน","level":1}]},{"id":61,"name":"นักบอลบัลลังก์ดอร์","words":[{"id":106,"name":"ซัวเรซ","level":1},{"id":107,"name":"ปาแปง","level":1}]},{"id":62,"name":"ผลไม้","words":[{"id":108,"name":"ละไม","level":1}]},{"id":63,"name":"ของที่อยู่ในครัว","words":[{"id":109,"name":"เครื่องซักผ้า","level":1},{"id":110,"name":"ซอสหอยนางรม","level":1}]},{"id":64,"name":"ศิลปินเดี่ยวในไทย","words":[{"id":111,"name":"สุรพลสมบัติเจริญ","level":1},{"id":112,"name":"เอิ๊ตภัทรวี","level":1},{"id":113,"name":"ยุ้ยญาติเยอะ","level":1}]},{"id":65,"name":"สัตว์มีพิษ","words":[{"id":114,"name":"งูพริกท้องแสดง","level":1}]},{"id":66,"name":"สนามบิน","words":[{"id":115,"name":"ถุงลม","level":1}]},{"id":67,"name":"มายคราฟ","words":[{"id":116,"name":"ไข่มังกร","level":1},{"id":117,"name":"เอนเดอร์ไมต์","level":1},{"id":118,"name":"หินแรงแสง","level":1}]},{"id":68,"name":"การละเล่นไทย","words":[{"id":119,"name":"โพงพาง","level":1},{"id":120,"name":"จับปูดำขยำปูนา","level":1},{"id":121,"name":"เสือข้ามห้วย","level":1}]},{"id":69,"name":"ของสีเหลือง","words":[{"id":122,"name":"กำมะถัน","level":1}]},{"id":70,"name":"ของที่มีรสเปรี้ยว","words":[{"id":123,"name":"มะอึก","level":1},{"id":124,"name":"ไข่มดแดง","level":1}]},{"id":71,"name":"อาการและโรค","words":[{"id":125,"name":"มะเร็งปาก","level":1},{"id":126,"name":"สมองบวม","level":1}]},{"id":72,"name":"สิ่งที่เจอในห้าง","words":[{"id":127,"name":"โรงละคร","level":1}]},{"id":73,"name":"ชื่อกีฬา","words":[{"id":128,"name":"กาบัดดี้ฟ","level":1},{"id":129,"name":"ฟลอร์บอล","level":1}]},{"id":74,"name":"ของทอด","words":[{"id":130,"name":"ผักบุ้ง","level":1},{"id":131,"name":"ไก่จ๊อ","level":1}]},{"id":75,"name":"เครื่องใช้ไฟฟ้าในบ้าน","words":[{"id":132,"name":"ผ้าห่มไฟฟ้า","level":1}]},{"id":76,"name":"หนังต่างประเทศ","words":[{"id":133,"name":"โนเวย์อัพ","level":1}]},{"id":77,"name":"สัตว์ 4 ขา","words":[{"id":134,"name":"กูปรี","level":1},{"id":135,"name":"มีแคต","level":1}]},{"id":78,"name":"ของที่ซื้อร้านสะดวกซื้อ","words":[{"id":136,"name":"ไม้ขีดไฟ","level":1},{"id":137,"name":"ผ้าเปียก","level":1}]},{"id":79,"name":"งานบ้าน","words":[{"id":138,"name":"เปลี่ยนน้ำพระ","level":1},{"id":139,"name":"จับหนู","level":1},{"id":140,"name":"ล้างเครื่องกรองน้ำ","level":1},{"id":141,"name":"ก่ออิฐ","level":1}]},{"id":80,"name":"สัตว์มีหาง","words":[{"id":142,"name":"สิบหาง","level":1},{"id":143,"name":"โคโยตี้","level":1},{"id":144,"name":"แมนติคอร์","level":1}]},{"id":81,"name":"สุภาษิต","words":[{"id":145,"name":"ผัวหาบเมียตอน","level":1}]},{"id":82,"name":"เครื่องเขียน","words":[{"id":146,"name":"กระดาษกราฟ","level":1},{"id":147,"name":"กาวน้ำ","level":1},{"id":148,"name":"สีฝุ่น","level":1},{"id":149,"name":"หมุด","level":1}]}];
+let activeId=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(data));updateCount()}
+function updateCount(){const n=data.reduce((s,c)=>s+c.words.length,0);$("totalCount").textContent=n+" คำศัพท์"}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
+function showHome(){activeId=null;setPage("home");renderCategories()}
+function hideForms(){$("categoryFormPanel").classList.remove("active");$("wordFormPanel").classList.remove("active")}
+function renderCategories(){const q=$("searchCategory").value.trim().toLowerCase();const grid=$("categoryGrid");grid.innerHTML="";const found=data.filter(c=>c.name.toLowerCase().includes(q));if(!found.length){grid.innerHTML='<div class="empty">ยังไม่มีหมวดหมู่ที่ตรงกับการค้นหา</div>';return}found.forEach(c=>{const wrap=document.createElement("div");wrap.className="category-wrap";const b=document.createElement("button");b.className="category";b.innerHTML='<span class="emoji">📁</span><strong></strong><small></small>';b.querySelector("strong").textContent=c.name;b.querySelector("small").textContent=c.words.length+" คำศัพท์ · แตะเพื่อเปิด";b.onclick=()=>openCategory(c.id);const edit=document.createElement("button");edit.className="edit-btn category-edit";edit.textContent="✎";edit.title="แก้ไขชื่อหมวดหมู่";edit.onclick=()=>openEditModal("แก้ไขชื่อหมวดหมู่",c.name,value=>{if(data.some(x=>x.id!==c.id&&x.name.toLowerCase()===value.toLowerCase())){toast("มีชื่อหมวดหมู่นี้แล้ว");return false}c.name=value;save();renderCategories();toast("แก้ไขชื่อหมวดหมู่แล้ว");return true});wrap.append(b,edit);grid.appendChild(wrap)})}
+function openCategory(id){activeId=id;$("searchWord").value="";setPage("detail");renderWords()}
+async function copyWord(value){
+  let copied=false;
+  // Prefer the modern clipboard API when the browser permits it.
+  try{
+    if(navigator.clipboard && typeof navigator.clipboard.writeText==="function"){
+      await navigator.clipboard.writeText(value);
+      copied=true;
+    }
+  }catch(e){ /* Continue with the legacy fallback for local HTML files/mobile browsers. */ }
+
+  // Fallback for file:// pages and browsers without Clipboard API support.
+  if(!copied){
+    let area=null;
+    try{
+      area=document.createElement("textarea");
+      area.value=value;
+      area.setAttribute("readonly","");
+      area.setAttribute("aria-hidden","true");
+      area.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;padding:0;border:0;outline:0;boxShadow:none;background:transparent;color:transparent;opacity:0.01;fontSize:16px;zIndex:-1";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      area.setSelectionRange(0,area.value.length);
+      copied=!!document.execCommand("copy");
+    }catch(e){ copied=false; }
+    finally{ if(area && area.parentNode) area.parentNode.removeChild(area); }
+  }
+
+  if(copied){
+    toast("คัดลอก “"+value+"” แล้ว");
+  }else{
+    // Last-resort manual copy: keep the exact word visible and selected.
+    window.prompt("เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติ กรุณาคัดลอกคำนี้:",value);
+  }
+}
+function renderWords(){const c=data.find(x=>x.id===activeId);if(!c)return;$("categoryTitle").textContent=c.name;$("categorySub").textContent=c.words.length+" คำศัพท์ในหมวดหมู่นี้";const q=$("searchWord").value.trim().toLowerCase();const list=$("wordList");list.innerHTML="";const words=c.words.filter(w=>w.name.toLowerCase().includes(q));if(!words.length){list.innerHTML='<div class="empty">ยังไม่มีคำศัพท์ ลองกด “เพิ่มคำ” เพื่อเริ่มบันทึก</div>';return}words.forEach(w=>{const lv=levels[w.level]||levels[1];const row=document.createElement("div");row.className="word";const name=document.createElement("span");name.className="word-name";name.textContent=w.name;const right=document.createElement("div");right.className="word-right";const badge=document.createElement("span");badge.className="level level-edit";badge.textContent=w.level+" · "+lv.name;badge.style.color=lv.color;badge.style.background=lv.bg;badge.title="แตะเพื่อเปลี่ยนระดับ";badge.onclick=()=>openLevelModal(c,w);;const del=document.createElement("button");del.className="delete";del.type="button";del.textContent="×";del.title="ลบคำศัพท์";del.onclick=()=>{if(confirm('ต้องการลบคำว่า "'+w.name+'"?')){c.words=c.words.filter(x=>x.id!==w.id);save();renderWords();toast("ลบคำศัพท์แล้ว")}};const edit=document.createElement("button");edit.className="edit-btn";edit.type="button";edit.textContent="✎";edit.title="แก้ไขคำศัพท์";edit.onclick=()=>openEditModal("แก้ไขคำศัพท์",w.name,value=>{w.name=value;save();renderWords();toast("แก้ไขคำศัพท์แล้ว");return true});const copy=document.createElement("button");copy.className="copy-btn";copy.type="button";copy.title="คัดลอกคำศัพท์";copy.setAttribute("aria-label","คัดลอกคำศัพท์ "+w.name);copy.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>คัดลอก</span>';copy.onclick=()=>copyWord(w.name);right.append(badge,copy,edit,del);row.append(name,right);list.appendChild(row)})}
+$("addCategoryBtn").onclick=()=>{$("categoryFormPanel").classList.remove("hidden");$("categoryInput").focus()};
+$("cancelCategory").onclick=()=>{$("categoryForm").reset();setPage("home")};
+$("categoryForm").onsubmit=e=>{e.preventDefault();const name=$("categoryInput").value.trim();if(!name)return;if(data.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast("มีหมวดหมู่นี้แล้ว");return}data.push({id:Date.now(),name,words:[]});save();$("categoryForm").reset();setPage("home");renderCategories();toast("เพิ่มหมวดหมู่แล้ว")};
+$("addWordBtn").onclick=()=>{setPage("wordFormPanel");populateWordCategories();$("wordCategorySelect").value=String(activeId);$("wordFormCategory").textContent="หมวดหมู่: "+(data.find(c=>c.id===activeId)?.name||"");$("wordInput").focus()};
+$("cancelWord").onclick=()=>{$("wordForm").reset();if(activeId!==null)setPage("detail");else setPage("home")};
+$("wordForm").onsubmit=e=>{
+ e.preventDefault();
+ const c=data.find(x=>String(x.id)===$("wordCategorySelect").value);
+ const raw=$("wordInput").value;
+ const selected=document.querySelector('input[name="wordLevel"]:checked');
+ if(!c||!raw.trim()||!selected)return;
+ const level=Number(selected.value);
+ const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const seen=new Set(c.words.map(w=>w.name.trim().toLocaleLowerCase()));
+ const unique=[];
+ lines.forEach(name=>{const key=name.toLocaleLowerCase();if(!seen.has(key)){seen.add(key);unique.push(name)}});
+ if(!unique.length){toast("ไม่มีคำศัพท์ใหม่ที่เพิ่มได้ (คำอาจซ้ำกับในหมวดหมู่)");return;}
+ const now=Date.now();
+ unique.forEach((name,i)=>c.words.push({id:now+i,name,level}));
+ const skipped=lines.length-unique.length;
+ save();$("wordForm").reset();syncLevelOptions();
+ if(activeId!==null&&activeId===c.id){setPage("detail");renderWords()}else{populateWordCategories();setPage("home")}
+ toast("เพิ่มแล้ว "+unique.length+" คำ"+(skipped?" · ข้ามคำซ้ำ "+skipped+" คำ":""));
+};
+function syncLevelOptions(){document.querySelectorAll(".level-option").forEach(el=>{const radio=el.querySelector("input");el.classList.toggle("selected",radio.checked)});}
+document.querySelectorAll('input[name="wordLevel"]').forEach(r=>r.addEventListener("change",syncLevelOptions));
+$("backBtn").onclick=showHome;$("searchCategory").oninput=renderCategories;$("searchWord").oninput=renderWords;
+
+
+let editCommit=null;
+function openEditModal(title,current,commit){
+ $("editModalTitle").textContent=title;$("editModalInput").value=current;editCommit=commit;
+ $("editModal").classList.remove("hidden");$("editModalInput").focus();$("editModalInput").select();
+}
+function closeEditModal(){$("editModal").classList.add("hidden");editCommit=null}
+$("cancelEdit").onclick=closeEditModal;
+$("editModal").addEventListener("click",e=>{if(e.target===$("editModal"))closeEditModal()});
+$("saveEdit").onclick=()=>{
+ const value=$("editModalInput").value.trim();if(!value){toast("กรุณากรอกชื่อ");return}
+ if(editCommit&&editCommit(value)!==false)closeEditModal();
+};
+$("editCategoryBtn").onclick=()=>{
+ const c=data.find(x=>x.id===activeId);if(!c)return;
+ openEditModal("แก้ไขชื่อหมวดหมู่",c.name,value=>{
+  if(data.some(x=>x.id!==c.id&&x.name.toLowerCase()===value.toLowerCase())){toast("มีชื่อหมวดหมู่นี้แล้ว");return false}
+  c.name=value;save();renderWords();populateWordCategories();toast("แก้ไขชื่อหมวดหมู่แล้ว");return true;
+ });
+};
+
+let editingCategory=null,editingWord=null,chosenModalLevel=1;
+function openLevelModal(category,word){
+  editingCategory=category;editingWord=word;chosenModalLevel=Number(word.level)||1;
+  $("modalWordName").textContent=word.name;
+  const wrap=$("modalLevelOptions");wrap.innerHTML="";
+  Object.entries(levels).forEach(([num,lv])=>{
+    const label=document.createElement("label");label.className="level-option";
+    const radio=document.createElement("input");radio.type="radio";radio.name="editWordLevel";radio.value=num;radio.checked=Number(num)===chosenModalLevel;
+    radio.onchange=()=>{chosenModalLevel=Number(num);syncModalLevelOptions()};
+    const dot=document.createElement("span");dot.className="level-dot";dot.style.background=lv.color;
+    const txt=document.createElement("span");txt.textContent=num+" · "+lv.name;
+    label.append(radio,dot,txt);wrap.appendChild(label);
+  });
+  syncModalLevelOptions();$("levelModal").classList.remove("hidden");
+}
+function syncModalLevelOptions(){
+  document.querySelectorAll("#modalLevelOptions .level-option").forEach(el=>{
+    const r=el.querySelector("input");el.classList.toggle("selected",r.checked);
+  });
+}
+function closeLevelModal(){$("levelModal").classList.add("hidden");editingCategory=null;editingWord=null}
+$("closeLevelModal").onclick=closeLevelModal;
+$("levelModal").addEventListener("click",e=>{if(e.target===$("levelModal"))closeLevelModal()});
+$("saveLevelModal").onclick=()=>{
+  if(!editingCategory||!editingWord)return;
+  editingWord.level=chosenModalLevel;save();closeLevelModal();renderWords();toast("เปลี่ยนระดับแล้ว");
+};
+
+// Page navigation
+function setPage(page){
+  document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id===page));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="home")renderCategories();
+  if(page==="toolsPage"){renderStats();renderGlobalSearch();}
+  if(page==="wordFormPanel"){populateWordCategories();if(activeId!==null)$("wordCategorySelect").value=String(activeId);}
+  hideFormsExcept(page);
+}
+function hideFormsExcept(page){
+  ["categoryFormPanel","wordFormPanel"].forEach(id=>{if(id!==page)$(id).classList.remove("active")});
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>{
+  const page=b.dataset.page;
+  if(page==="categoryFormPanel"){$("categoryForm").reset();setPage(page);$("categoryInput").focus();}
+  else if(page==="wordFormPanel"){$("wordForm").reset();syncLevelOptions();setPage(page);$("wordInput").focus();}
+  else setPage(page);
+});
+$("heroCategories").onclick=()=>setPage("home");
+$("heroAddWord").onclick=()=>{setPage("wordFormPanel");$("wordForm").reset();populateWordCategories();syncLevelOptions();};
+$("addCategoryBtn").onclick=()=>{setPage("categoryFormPanel");$("categoryForm").reset();$("categoryInput").focus();};
+$("clearCategorySearch").onclick=()=>{$("searchCategory").value="";renderCategories();$("searchCategory").focus()};
+$("clearWordSearch").onclick=()=>{$("searchWord").value="";renderWords();$("searchWord").focus()};
+function populateWordCategories(){
+ const sel=$("wordCategorySelect");const old=sel.value;sel.innerHTML="";
+ data.forEach(c=>{const o=document.createElement("option");o.value=String(c.id);o.textContent=c.name;sel.appendChild(o)});
+ if(activeId!==null&&data.some(c=>String(c.id)===String(activeId)))sel.value=String(activeId);
+ else if(old&&data.some(c=>String(c.id)===old))sel.value=old;
+}
+
+
+// ===== Vault Plus: dashboard, global search, backup/restore, random review =====
+function allWords(){
+  return data.flatMap(category => category.words.map(word => ({...word, categoryId:category.id, categoryName:category.name})));
+}
+function renderStats(){
+  const words=allWords();
+  const total=words.length;
+  $("statWords").textContent=total.toLocaleString("th-TH");
+  $("statCategories").textContent=data.length.toLocaleString("th-TH");
+  $("statLegend").textContent=words.filter(w=>Number(w.level)===5).length.toLocaleString("th-TH");
+  $("statRarePlus").textContent=words.filter(w=>Number(w.level)>=3).length.toLocaleString("th-TH");
+  const wrap=$("levelStats");wrap.innerHTML="";
+  Object.entries(levels).forEach(([num,lv])=>{
+    const count=words.filter(w=>Number(w.level)===Number(num)).length;
+    const row=document.createElement("div");row.className="level-stat-row";
+    const label=document.createElement("span");label.textContent=num+" · "+lv.name;
+    const track=document.createElement("div");track.className="level-track";
+    const fill=document.createElement("div");fill.className="level-fill";fill.style.width=(total?count/total*100:0)+"%";fill.style.background=lv.color;track.appendChild(fill);
+    const value=document.createElement("span");value.className="level-count";value.textContent=count;
+    row.append(label,track,value);wrap.appendChild(row);
+  });
+}
+function renderGlobalSearch(){
+  const q=$("globalSearch").value.trim().toLocaleLowerCase();
+  const wrap=$("globalResults");wrap.innerHTML="";
+  if(!q){wrap.innerHTML='<div class="empty">พิมพ์คำค้นหาเพื่อค้นหาทุกหมวดหมู่</div>';return}
+  const found=allWords().filter(w=>w.name.toLocaleLowerCase().includes(q)).slice(0,100);
+  if(!found.length){wrap.innerHTML='<div class="empty">ไม่พบคำศัพท์ที่ค้นหา</div>';return}
+  found.forEach(w=>{
+    const row=document.createElement("div");row.className="global-result";
+    const left=document.createElement("div");
+    const name=document.createElement("strong");name.textContent=w.name;
+    const meta=document.createElement("small");meta.textContent=w.categoryName+" · "+(levels[w.level]?.name||"ธรรมดา");
+    left.append(name,meta);
+    const open=document.createElement("button");open.className="edit-btn";open.textContent="เปิด";
+    open.onclick=()=>{activeId=w.categoryId;setPage("detail");renderWords()};
+    row.append(left,open);wrap.appendChild(row);
+  });
+}
+let lastRandomWord=null;
+function pickRandomWord(){
+  const words=allWords();
+  if(!words.length){$("randomCard").textContent="ยังไม่มีคำศัพท์ในคลัง";lastRandomWord=null;return}
+  lastRandomWord=words[Math.floor(Math.random()*words.length)];
+  $("randomCard").innerHTML="";
+  const name=document.createElement("div");name.className="random-word";name.textContent=lastRandomWord.name;
+  const meta=document.createElement("div");meta.className="random-meta";meta.textContent="สุ่มคำศัพท์แล้ว · กดแสดงรายละเอียดเพื่อดูหมวดหมู่และระดับ";
+  $("randomCard").append(name,meta);
+}
+$("randomWordBtn").onclick=pickRandomWord;
+$("revealRandom").onclick=()=>{
+  if(!lastRandomWord){toast("กรุณาสุ่มคำศัพท์ก่อน");return}
+  const lv=levels[lastRandomWord.level]||levels[1];
+  $("randomCard").innerHTML="";
+  const name=document.createElement("div");name.className="random-word";name.textContent=lastRandomWord.name;
+  const meta=document.createElement("div");meta.className="random-meta";meta.textContent=lastRandomWord.categoryName+" · "+lastRandomWord.level+" · "+lv.name;
+  $("randomCard").append(name,meta);
+};
+$("globalSearch").addEventListener("input",renderGlobalSearch);
+$("refreshStats").onclick=()=>{renderStats();renderGlobalSearch();toast("อัปเดตสถิติแล้ว")};
+$("exportBtn").onclick=()=>{
+  const payload={app:"MY VOCABULARY VAULT",schemaVersion:1,exportedAt:new Date().toISOString(),data};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="my-vocabulary-vault-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  toast("ส่งออกข้อมูลสำรองแล้ว");
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const parsed=JSON.parse(await file.text());
+    const incoming=Array.isArray(parsed)?parsed:parsed.data;
+    if(!Array.isArray(incoming))throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+    const clean=incoming.map((c,i)=>{
+      if(!c||typeof c.name!=="string"||!Array.isArray(c.words))throw new Error("ข้อมูลหมวดหมู่ไม่ถูกต้อง");
+      return {id:Number(c.id)||Date.now()+i,name:c.name.trim(),words:c.words.map((w,j)=>{
+        if(!w||typeof w.name!=="string")throw new Error("ข้อมูลคำศัพท์ไม่ถูกต้อง");
+        const level=Math.min(5,Math.max(1,Number(w.level)||1));
+        return {id:Number(w.id)||Date.now()+i*1000+j,name:w.name.trim(),level};
+      }).filter(w=>w.name)};
+    }).filter(c=>c.name);
+    if(!confirm("นำเข้าข้อมูล "+clean.length+" หมวดหมู่หรือไม่? ข้อมูลปัจจุบันจะถูกแทนที่"))return;
+    data=clean;save();renderCategories();renderStats();setPage("home");toast("นำเข้าข้อมูลสำเร็จ");
+  }catch(err){alert("ไม่สามารถนำเข้าไฟล์ได้: "+err.message)}
+  finally{e.target.value=""}
+};
+$("clearAllBtn").onclick=()=>{
+  if(!confirm("ยืนยันลบหมวดหมู่และคำศัพท์ทั้งหมด? แนะนำให้ส่งออกข้อมูลสำรองก่อน"))return;
+  if(!confirm("ยืนยันอีกครั้ง การลบนี้ไม่สามารถย้อนกลับได้"))return;
+  data=[];activeId=null;save();renderCategories();renderStats();setPage("home");toast("ล้างข้อมูลทั้งหมดแล้ว");
+};
+$("deleteCategoryBtn").onclick=()=>{
+  const c=data.find(x=>x.id===activeId);if(!c)return;
+  if(!confirm('ต้องการลบหมวดหมู่ "'+c.name+'" และคำศัพท์ทั้งหมด '+c.words.length+' คำหรือไม่?'))return;
+  data=data.filter(x=>x.id!==activeId);activeId=null;save();renderCategories();renderStats();setPage("home");toast("ลบหมวดหมู่แล้ว");
+};
+
+// Keep dashboard figures current whenever stored data changes.
+const originalSave=save;
+save=function(){originalSave();if($("toolsPage"))renderStats()};
+
+updateCount();renderCategories();renderStats();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => {
+      console.warn("ไม่สามารถเปิดโหมดออฟไลน์ได้:", err);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
